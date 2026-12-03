@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#14211f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Puzzle">
+  <meta name="description" content="Turn any photo into a jigsaw puzzle and solve it.">
+  <title>Piece Together</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="start" class="screen start">
+    <header class="brand">
+      <img src="icons/icon-192.png" alt="" width="56" height="56">
+      <div>
+        <h1>Piece Together</h1>
+        <p>Turn any picture into a jigsaw puzzle.</p>
+      </div>
+    </header>
+
+    <section id="resume" class="card resume" hidden>
+      <img id="resumeThumb" alt="">
+      <div class="resume-text">
+        <strong>Puzzle in progress</strong>
+        <span id="resumeInfo"></span>
+      </div>
+      <button id="resumeBtn" class="btn primary" type="button">Continue</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">1</span> Pick a picture</h2>
+      <label id="drop" class="drop">
+        <input id="file" class="visually-hidden" type="file" accept="image/*">
+        <canvas id="previewCanvas" hidden></canvas>
+        <span id="dropText" class="drop-text">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="m3.5 17 5-5 4 4 2.5-2.5L20.5 19"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></svg>
+          <span>Choose a photo</span>
+          <small>Tap to pick one, or drop or paste it here</small>
+        </span>
+      </label>
+      <div class="links">
+        <button id="photoBtn" class="link" type="button">Random online photo</button>
+        <button id="sampleBtn" class="link" type="button">Drawn sample</button>
+        <button id="changeBtn" class="link" type="button" hidden>Choose a different picture</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> How many pieces?</h2>
+      <div id="counts" class="chips" role="radiogroup" aria-label="Number of pieces"></div>
+      <p id="gridInfo" class="hint"></p>
+    </section>
+
+    <button id="startBtn" class="btn primary big" type="button" disabled>Start puzzle</button>
+
+    <footer class="foot">
+      <button id="soundBtn" class="link" type="button"></button>
+    </footer>
+  </main>
+
+  <main id="game" class="screen game" hidden>
+    <div id="table" class="table">
+      <div id="world" class="world">
+        <div id="frame" class="frame">
+          <canvas id="ghost" class="ghost"></canvas>
+          <canvas id="finalArt" class="final-art"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div id="topbar" class="topbar">
+      <button id="menuBtn" class="round-btn" type="button" aria-label="Back to menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m14.5 5-7 7 7 7"/></svg>
+      </button>
+      <div class="stats">
+        <span id="timer">0:00</span>
+        <span class="sep"></span>
+        <span id="progress">0 / 0</span>
+      </div>
+      <span class="round-spacer"></span>
+    </div>
+
+    <nav id="toolbar" class="toolbar" aria-label="Puzzle tools">
+      <button id="peekBtn" class="tool" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span>Peek</span>
+      </button>
+      <button id="ghostBtn" class="tool" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 17.5 10 12l3.5 3.5L16 13l3 4.5z" fill="currentColor" opacity=".45"/></svg>
+        <span>Guide</span>
+      </button>
+      <button id="edgesBtn" class="tool" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <span>Edges</span>
+      </button>
+      <button id="spreadBtn" class="tool" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="15" y="3" width="6" height="6" rx="1.2" opacity=".7"/><rect x="3" y="15" width="6" height="6" rx="1.2" opacity=".7"/><rect x="15" y="15" width="6" height="6" rx="1.2"/></g></svg>
+        <span>Spread</span>
+      </button>
+      <button id="fitBtn" class="tool" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5M9 9l-4-4M15 9l4-4M15 15l4 4M9 15l-4 4"/></svg>
+        <span>Fit</span>
+      </button>
+    </nav>
+
+    <div id="peek" class="peek" hidden>
+      <canvas id="peekCanvas"></canvas>
+      <p>Tap anywhere to close</p>
+    </div>
+
+    <div id="win" class="overlay" hidden>
+      <div class="win-card" role="dialog" aria-labelledby="winTitle">
+        <h2 id="winTitle">Solved!</h2>
+        <p id="winInfo"></p>
+        <div class="win-actions">
+          <button id="admireBtn" class="btn" type="button">Admire it</button>
+          <button id="newBtn" class="btn primary" type="button">New puzzle</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="shapes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
